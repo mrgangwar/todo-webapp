@@ -1,39 +1,189 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Todo List App</title>
+  <title>TaskFlow - Modern Todo App</title>
+  
+  <!-- Google Fonts - Poppins -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  
+  <!-- Custom CSS -->
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <nav>
-    <div class="logo">📝 ToDo</div>
-    <button class="mode-toggle" id="modeToggle">Dark Mode</button>
-  </nav>
+  <!-- Theme Toggle Button (Fixed) -->
+  <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">
+    <i class="fas fa-moon"></i>
+  </button>
 
-  <div class="todo-container">
-    <div class="todo-box">
-      <div class="input-section">
-        <input type="text" id="todoInput" placeholder="Add a new task..." />
-        <button id="addBtn">Add</button>
+  <main class="app-container">
+    <!-- Header Section -->
+    <header class="app-header">
+      <div class="logo">
+        <i class="fas fa-check-double"></i>
+        <span>TaskFlow</span>
       </div>
+      <p class="tagline">Organize your tasks, boost your productivity</p>
+    </header>
 
-      <!-- 🔍 Search Bar -->
-      <div class="search-section">
-        <input type="text" id="searchInput" placeholder="Search tasks..." />
+    <!-- Stats Section -->
+    <section class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-value" id="totalTasks">0</span>
+        <span class="stat-label">Total</span>
       </div>
+      <div class="stat-item">
+        <span class="stat-value" id="remainingTasks">0</span>
+        <span class="stat-label">Remaining</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-value" id="completedTasks">0</span>
+        <span class="stat-label">Done</span>
+      </div>
+    </section>
 
-      <ul id="todoList"></ul>
+    <!-- Input Section -->
+    <section class="input-card">
+      <form id="todoForm" class="todo-form">
+        <div class="input-row">
+          <div class="input-wrapper">
+            <i class="fas fa-plus"></i>
+            <input 
+              type="text" 
+              id="todoInput" 
+              placeholder="What needs to be done?" 
+              autocomplete="off"
+            />
+          </div>
+          <button type="submit" class="add-btn">
+            <span>Add Task</span>
+            <i class="fas fa-arrow-right"></i>
+          </button>
+        </div>
+        
+        <!-- Optional Fields -->
+        <div class="optional-fields">
+          <div class="field-group">
+            <label for="dueDate">
+              <i class="fas fa-calendar-alt"></i>
+            </label>
+            <input type="date" id="dueDate" />
+          </div>
+          
+          <div class="field-group">
+            <label for="priority">
+              <i class="fas fa-flag"></i>
+            </label>
+            <select id="priority">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </section>
 
-      <div class="clear-section">
-        <button id="clearAllBtn">🗑️ Clear All</button>
+    <!-- Filter & Search Section -->
+    <section class="filter-section">
+      <div class="filter-buttons">
+        <button class="filter-btn active" data-filter="all">
+          <i class="fas fa-list"></i> All
+        </button>
+        <button class="filter-btn" data-filter="active">
+          <i class="fas fa-spinner"></i> Active
+        </button>
+        <button class="filter-btn" data-filter="completed">
+          <i class="fas fa-check-circle"></i> Completed
+        </button>
+      </div>
+      
+      <div class="search-wrapper">
+        <i class="fas fa-search"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Search tasks..." 
+        />
+      </div>
+    </section>
+
+    <!-- Todo List -->
+    <section class="todo-list-section">
+      <ul id="todoList" class="todo-list">
+        <!-- Tasks will be dynamically added here -->
+      </ul>
+      
+      <!-- Empty State -->
+      <div class="empty-state" id="emptyState">
+        <i class="fas fa-clipboard-list"></i>
+        <h3>No tasks yet</h3>
+        <p>Add your first task above to get started!</p>
+      </div>
+    </section>
+
+    <!-- Action Buttons -->
+    <section class="actions-bar">
+      <button class="action-btn clear-completed" id="clearCompletedBtn">
+        <i class="fas fa-trash-alt"></i>
+        <span>Clear Completed</span>
+      </button>
+      
+      <button class="action-btn clear-all" id="clearAllBtn">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Clear All</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Delete Confirmation Modal -->
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal-content">
+      <div class="modal-icon">
+        <i class="fas fa-exclamation-circle"></i>
+      </div>
+      <h3>Delete Task?</h3>
+      <p>Are you sure you want to delete this task? This action cannot be undone.</p>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelDelete">Cancel</button>
+        <button class="modal-btn confirm" id="confirmDelete">Delete</button>
       </div>
     </div>
   </div>
 
-  <footer>© 2025 ToDo App | Made with 💗</footer>
+  <!-- Edit Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-content">
+      <div class="modal-icon edit">
+        <i class="fas fa-edit"></i>
+      </div>
+      <h3>Edit Task</h3>
+      <input type="text" id="editInput" class="edit-input" />
+      <div class="modal-actions">
+        <button class="modal-btn cancel" id="cancelEdit">Cancel</button>
+        <button class="modal-btn confirm" id="saveEdit">Save</button>
+      </div>
+    </div>
+  </div>
 
+  <!-- Toast Notification -->
+  <div class="toast" id="toast">
+    <i class="fas fa-check-circle"></i>
+    <span id="toastMessage">Task added successfully!</span>
+  </div>
+
+  <!-- Footer -->
+  <footer class="app-footer">
+    <p>© 2025 TaskFlow | Made with <i class="fas fa-heart"></i></p>
+  </footer>
+
+  <!-- Custom JavaScript -->
   <script src="script.js"></script>
 </body>
 </html>
